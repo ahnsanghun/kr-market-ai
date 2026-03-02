@@ -1,0 +1,9 @@
+﻿ticker,scrape_date,data_source,total_days,institutional_net_buy_60d,institutional_net_buy_20d,institutional_net_buy_10d,institutional_net_buy_5d,foreign_net_buy_60d,foreign_net_buy_20d,foreign_net_buy_10d,foreign_net_buy_5d,institutional_ratio_20d,foreign_ratio_20d,total_volume_20d,institutional_trend,foreign_trend,supply_demand_index,supply_demand_stage,strong_accumulation,accumulation_signal,accumulation_intensity
+005930,2026-03-02,demo,30,6400000,2400000,1600000,800000,12000000,4500000,3000000,1500000,5.2,8.1,15000000,accumulation,accumulation,78.5,매집,0,1,보통
+000660,2026-03-02,demo,30,3600000,1350000,900000,450000,7360000,2760000,1840000,920000,5.2,8.1,15000000,accumulation,accumulation,72.0,매집,0,1,보통
+123410,2026-03-02,demo,30,1787648,670368,446912,223456,8292672,3109752,2073168,1036584,5.2,8.1,15000000,accumulation,accumulation,75.5,매집,0,1,보통
+035420,2026-03-02,demo,30,2560000,960000,640000,320000,5440000,2040000,1360000,680000,5.2,8.1,15000000,accumulation,accumulation,65.0,약매집,0,1,보통
+086520,2026-03-02,demo,30,7120000,2670000,1780000,890000,16800000,6300000,4200000,2100000,5.2,8.1,15000000,accumulation,accumulation,88.0,매집,1,1,강함
+196170,2026-03-02,demo,30,1440000,540000,360000,180000,3440000,1290000,860000,430000,5.2,8.1,15000000,accumulation,accumulation,61.0,약매집,0,1,보통
+051910,2026-03-02,demo,30,1200000,450000,300000,150000,-2000000,-750000,-500000,-250000,5.2,8.1,15000000,accumulation,distribution,45.0,중립,0,0,보통
+006400,2026-03-02,demo,30,3360000,1260000,840000,420000,2480000,930000,620000,310000,5.2,8.1,15000000,accumulation,accumulation,63.0,약매집,0,1,보통

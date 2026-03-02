@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KR Market AI - 한국 주식 AI 분석 시스템</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-page: #000000;
+            --bg-surface: #1c1c1e;
+            --text-primary: #f5f5f7;
+            --text-secondary: #86868b;
+            --accent: #2997ff;
+            --status-success: #30d158;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #2997ff, #30d158);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .glass-card {
+            background: rgba(28, 28, 30, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+        }
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <div class="min-h-screen flex flex-col">
+        <!-- Navigation -->
+        <nav class="px-8 py-6 flex items-center justify-between" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+            <div class="flex items-center gap-3">
+                <div class="text-2xl">📊</div>
+                <span class="font-bold text-lg" style="color: var(--text-primary);">KR Market AI</span>
+            </div>
+            <a href="/app" class="px-6 py-2.5 rounded-full text-sm font-semibold text-white"
+               style="background: var(--accent);">
+                대시보드 열기
+            </a>
+        </nav>
+
+        <!-- Hero -->
+        <div class="flex-1 flex flex-col items-center justify-center px-8 py-20 text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-8 text-sm"
+                 style="background: rgba(41,151,255,0.1); color: var(--accent); border: 1px solid rgba(41,151,255,0.2);">
+                <i class="fas fa-robot text-xs"></i>
+                <span>AI 기반 한국 주식 분석</span>
+            </div>
+
+            <h1 class="text-5xl font-bold mb-6 leading-tight" style="max-width: 800px;">
+                <span class="gradient-text">VCP 패턴</span>과 <span class="gradient-text">AI 듀얼 분석</span>으로<br>
+                스마트 투자 신호를 찾다
+            </h1>
+
+            <p class="text-xl mb-12" style="color: var(--text-secondary); max-width: 600px; line-height: 1.7;">
+                외인/기관 수급 데이터와 Mark Minervini의 VCP 전략을 결합한<br>
+                Gemini + GPT 듀얼 AI 분석 시스템
+            </p>
+
+            <div class="flex gap-4">
+                <a href="/app" class="px-8 py-4 rounded-full font-semibold text-white text-lg flex items-center gap-2"
+                   style="background: var(--accent);">
+                    <i class="fas fa-chart-line"></i>
+                    대시보드 시작하기
+                </a>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div class="px-8 pb-20">
+            <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Feature 1 -->
+                <div class="glass-card p-8">
+                    <div class="feature-icon" style="background: rgba(41,151,255,0.15);">
+                        <span>📉</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">VCP 패턴 감지</h3>
+                    <p style="color: var(--text-secondary); line-height: 1.6;">
+                        Mark Minervini의 변동성 수축 패턴을 자동으로 감지하여 돌파 직전 종목을 스크리닝합니다.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="glass-card p-8">
+                    <div class="feature-icon" style="background: rgba(48,209,88,0.15);">
+                        <span>💹</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">스마트머니 추적</h3>
+                    <p style="color: var(--text-secondary); line-height: 1.6;">
+                        외국인/기관 투자자의 5일, 20일, 60일 순매매 동향을 분석하여 매집 강도를 평가합니다.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="glass-card p-8">
+                    <div class="feature-icon" style="background: rgba(255,159,10,0.15);">
+                        <span>🤖</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">AI 듀얼 분석</h3>
+                    <p style="color: var(--text-secondary); line-height: 1.6;">
+                        Gemini의 실시간 뉴스 검색과 GPT의 기술적 분석을 결합한 교차 검증 시스템입니다.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="px-8 py-6 text-center text-sm" style="color: var(--text-tertiary, #6e6e73); border-top: 1px solid rgba(255,255,255,0.06);">
+            <p>KR Market AI Stock Analysis System &copy; 2026 | 이 시스템의 분석은 투자 참고용이며, 투자 결정에 대한 책임은 사용자에게 있습니다.</p>
+        </footer>
+    </div>
+</body>
+</html>

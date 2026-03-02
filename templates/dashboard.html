@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KR Market AI Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-page: #000000;
+            --bg-surface: #1c1c1e;
+            --bg-surface-hover: #2c2c2e;
+            --bg-glass: rgba(28, 28, 30, 0.75);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-primary: #f5f5f7;
+            --text-secondary: #86868b;
+            --text-tertiary: #6e6e73;
+            --accent: #2997ff;
+            --status-success: #30d158;
+            --status-error: #ff453a;
+            --status-warning: #ff9f0a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            font-size: 14px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: 220px;
+            background: rgba(28, 28, 30, 0.65);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 12px;
+        }
+
+        .sidebar-logo {
+            padding: 8px 12px 20px;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.15s ease;
+            margin-bottom: 2px;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: rgba(41, 151, 255, 0.15);
+            color: var(--accent);
+        }
+
+        .nav-item i {
+            width: 16px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 220px;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        .card:hover {
+            background: var(--bg-surface-hover);
+            transform: scale(1.002);
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        /* Market Gate Badge */
+        .gate-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .gate-green {
+            background: rgba(48, 209, 88, 0.15);
+            color: #30d158;
+        }
+
+        .gate-yellow {
+            background: rgba(255, 159, 10, 0.15);
+            color: #ff9f0a;
+        }
+
+        .gate-red {
+            background: rgba(255, 69, 58, 0.15);
+            color: #ff453a;
+        }
+
+        /* Signal Table */
+        .signal-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .signal-table th {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .signal-table td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            font-size: 13px;
+        }
+
+        .signal-table tr:hover td {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        /* AI Badge */
+        .badge {
+            padding: 3px 10px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-buy {
+            background: rgba(48, 209, 88, 0.15);
+            color: #30d158;
+        }
+
+        .badge-hold {
+            background: rgba(255, 159, 10, 0.15);
+            color: #ff9f0a;
+        }
+
+        .badge-sell {
+            background: rgba(255, 69, 58, 0.15);
+            color: #ff453a;
+        }
+
+        .badge-na {
+            background: rgba(134, 134, 139, 0.15);
+            color: var(--text-secondary);
+        }
+
+        /* Loading */
+        .skeleton {
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 8px;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        /* Section visibility */
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* Score bar */
+        .score-bar {
+            height: 4px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .score-fill {
+            height: 100%;
+            border-radius: 2px;
+            background: var(--accent);
+            transition: width 0.5s ease;
+        }
+
+        /* News item */
+        .news-item {
+            padding: 12px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            margin-bottom: 8px;
+            transition: background 0.15s;
+        }
+
+        .news-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        /* Spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Confidence bar */
+        .confidence-bar {
+            height: 3px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.08);
+            margin-top: 6px;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <span style="font-size: 20px;">📊</span>
+            <span style="color: var(--text-primary)"> KR Market AI</span>
+        </div>
+
+        <nav>
+            <div class="nav-item active" data-section="kr-market" onclick="switchSection('kr-market', this)">
+                <i class="fas fa-chart-candlestick"></i>
+                <span>국내 주식</span>
+            </div>
+            <div class="nav-item" data-section="ai-analysis" onclick="switchSection('ai-analysis', this)">
+                <i class="fas fa-robot"></i>
+                <span>AI 분석</span>
+            </div>
+            <div class="nav-item" data-section="market-gate" onclick="switchSection('market-gate', this)">
+                <i class="fas fa-traffic-light"></i>
+                <span>시장 게이트</span>
+            </div>
+            <div class="nav-item" data-section="performance" onclick="switchSection('performance', this)">
+                <i class="fas fa-trophy"></i>
+                <span>성과 분석</span>
+            </div>
+        </nav>
+
+        <div style="margin-top: auto; padding: 12px;">
+            <div style="font-size: 11px; color: var(--text-tertiary); line-height: 1.5;">
+                <div id="market-status-badge" class="gate-badge gate-yellow" style="margin-bottom: 8px;">
+                    <i class="fas fa-circle" style="font-size: 8px;"></i>
+                    <span>확인 중...</span>
+                </div>
+                <div id="last-update-time" style="font-size: 11px; color: var(--text-tertiary);">업데이트: --</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Top Bar -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <div>
+                <h1 style="font-size: 22px; font-weight: 700; letter-spacing: -0.5px;" id="section-title">국내 주식 VCP 시그널
+                </h1>
+                <p style="font-size: 13px; color: var(--text-secondary);" id="section-subtitle">외인/기관 수급 + VCP 패턴 분석</p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button id="refresh-btn" onclick="refreshCurrentSection()"
+                    class="px-4 py-2 rounded-xl text-sm font-medium"
+                    style="background: rgba(255,255,255,0.02); color: var(--text-tertiary); border: 1px solid rgba(255,255,255,0.05); cursor: not-allowed;"
+                    disabled>
+                    <i class="fas fa-refresh mr-1"></i> 장마감 후 새로고침
+                </button>
+                <button onclick="runAIAnalysis()" class="px-4 py-2 rounded-xl text-sm font-medium"
+                    style="background: rgba(41,151,255,0.15); color: var(--accent); border: 1px solid rgba(41,151,255,0.2); cursor: pointer;">
+                    <i class="fas fa-robot mr-1"></i> AI 분석 실행
+                </button>
+            </div>
+        </div>
+
+        <!-- ── KR Market Section ── -->
+        <div class="content-section active" id="section-kr-market">
+            <!-- Market Indices -->
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;">
+                <div class="card">
+                    <div class="card-title">KOSPI</div>
+                    <div id="kospi-value" style="font-size: 24px; font-weight: 700;">--</div>
+                    <div id="kospi-change" style="font-size: 13px; margin-top: 4px;">--</div>
+                </div>
+                <div class="card">
+                    <div class="card-title">KOSDAQ</div>
+                    <div id="kosdaq-value" style="font-size: 24px; font-weight: 700;">--</div>
+                    <div id="kosdaq-change" style="font-size: 13px; margin-top: 4px;">--</div>
+                </div>
+                <div class="card">
+                    <div class="card-title">활성 시그널</div>
+                    <div id="signal-count" style="font-size: 24px; font-weight: 700;">--</div>
+                    <div style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">VCP 패턴 감지</div>
+                </div>
+                <div class="card">
+                    <div class="card-title">시장 상태</div>
+                    <div id="gate-status" style="font-size: 18px; font-weight: 700; margin-top: 4px;">--</div>
+                </div>
+            </div>
+
+            <!-- Signals Table -->
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h2 style="font-size: 16px; font-weight: 700;">VCP 시그널 Top 20</h2>
+                    <span style="font-size: 12px; color: var(--text-secondary);" id="signals-updated">--</span>
+                </div>
+                <div id="signals-container">
+                    <div style="display: flex; align-items: center; gap: 12px; padding: 40px; justify-content: center;">
+                        <div class="spinner"></div>
+                        <span style="color: var(--text-secondary);">시그널 로딩 중...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── AI Analysis Section ── -->
+        <div class="content-section" id="section-ai-analysis">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 16px 20px; border-radius: 14px;"
+                style="background: rgba(41,151,255,0.08); border: 1px solid rgba(41,151,255,0.15);">
+                <i class="fas fa-info-circle" style="color: var(--accent);"></i>
+                <span style="font-size: 13px; color: var(--text-secondary);">
+                    AI 분석은 Gemini(뉴스 검색) + GPT(기술 분석) 듀얼 엔진으로 실행됩니다. 분석 시 약 2-3분이 소요됩니다.
+                </span>
+            </div>
+
+            <div id="ai-analysis-container">
+                <div style="display: flex; align-items: center; gap: 12px; padding: 60px; justify-content: center;">
+                    <div class="spinner"></div>
+                    <span style="color: var(--text-secondary);">AI 분석 데이터 로딩 중...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Market Gate Section ── -->
+        <div class="content-section" id="section-market-gate">
+            <div id="market-gate-container">
+                <div style="display: flex; align-items: center; gap: 12px; padding: 60px; justify-content: center;">
+                    <div class="spinner"></div>
+                    <span style="color: var(--text-secondary);">시장 분석 중...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Performance Section ── -->
+        <div class="content-section" id="section-performance">
+            <div id="performance-container">
+                <div style="display: flex; align-items: center; gap: 12px; padding: 60px; justify-content: center;">
+                    <div class="spinner"></div>
+                    <span style="color: var(--text-secondary);">성과 데이터 로딩 중...</span>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // ─────────────────────────────────────────────
+        // 글로벌 상태
+        // ─────────────────────────────────────────────
+        let currentSection = 'kr-market';
+        const sectionConfig = {
+            'kr-market': { title: '국내 주식 VCP 시그널', subtitle: '외인/기관 수급 + VCP 패턴 분석' },
+            'ai-analysis': { title: 'AI 듀얼 분석', subtitle: 'Gemini + GPT 교차 검증' },
+            'market-gate': { title: '시장 게이트', subtitle: 'KOSPI/KOSDAQ 기술적 상태 분석' },
+            'performance': { title: '전략 성과', subtitle: 'VCP 시그널 성과 통계' }
+        };
+
+        // ─────────────────────────────────────────────
+        // 섹션 전환
+        // ─────────────────────────────────────────────
+        function switchSection(section, navEl) {
+            // 섹션 숨기기
+            document.querySelectorAll('.content-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+            // 활성화
+            document.getElementById(`section-${section}`).classList.add('active');
+            navEl.classList.add('active');
+            currentSection = section;
+
+            const config = sectionConfig[section];
+            document.getElementById('section-title').textContent = config.title;
+            document.getElementById('section-subtitle').textContent = config.subtitle;
+
+            // 데이터 로드
+            loadSection(section);
+        }
+
+        function loadSection(section) {
+            switch (section) {
+                case 'kr-market': loadKRMarket(); break;
+                case 'ai-analysis': loadAIAnalysis(); break;
+                case 'market-gate': loadMarketGate(); break;
+                case 'performance': loadPerformance(); break;
+            }
+        }
+
+        function refreshCurrentSection() {
+            loadSection(currentSection);
+        }
+
+        // ─────────────────────────────────────────────
+        // KR Market
+        // ─────────────────────────────────────────────
+        async function loadKRMarket() {
+            try {
+                const [signalsRes, gateRes] = await Promise.allSettled([
+                    fetch('/api/kr/signals'),
+                    fetch('/api/kr/market-gate')
+                ]);
+
+                // 시그널 처리
+                if (signalsRes.status === 'fulfilled' && signalsRes.value.ok) {
+                    const data = await signalsRes.value.json();
+                    renderSignals(data);
+
+                    document.getElementById('signal-count').textContent = data.count || 0;
+                    document.getElementById('signals-updated').textContent =
+                        `업데이트: ${new Date().toLocaleTimeString('ko-KR')}`;
+                } else {
+                    document.getElementById('signals-container').innerHTML = renderEmpty('시그널 데이터를 불러올 수 없습니다');
+                }
+
+                // 시장 게이트
+                if (gateRes.status === 'fulfilled' && gateRes.value.ok) {
+                    const gateData = await gateRes.value.json();
+                    updateGateBadge(gateData.status, gateData.gate_score);
+
+                    const kospi = gateData.kospi || {};
+                    const kosdaq = gateData.kosdaq || {};
+
+                    document.getElementById('kospi-value').textContent =
+                        kospi.value ? kospi.value.toLocaleString() : '--';
+                    document.getElementById('kospi-change').innerHTML =
+                        kospi.change_pct !== undefined ? formatChange(kospi.change_pct) : '--';
+
+                    document.getElementById('kosdaq-value').textContent =
+                        kosdaq.value ? kosdaq.value.toLocaleString() : '--';
+                    document.getElementById('kosdaq-change').innerHTML =
+                        kosdaq.change_pct !== undefined ? formatChange(kosdaq.change_pct) : '--';
+                }
+
+            } catch (e) {
+                console.error('KR Market load error:', e);
+            }
+        }
+
+        function renderSignals(data) {
+            const signals = data.signals || [];
+
+            if (!signals.length) {
+                document.getElementById('signals-container').innerHTML = renderEmpty('VCP 시그널이 없습니다. 스캔을 먼저 실행하세요.');
+                return;
+            }
+
+            const rows = signals.map((s, i) => `
+        <tr>
+            <td style="color: var(--text-tertiary);">${i + 1}</td>
+            <td>
+                <div style="font-weight: 600;">${s.name || s.ticker}</div>
+                <div style="font-size: 11px; color: var(--text-tertiary);">${s.ticker} · ${s.market || ''}</div>
+            </td>
+            <td>
+                <div>${s.score}</div>
+                <div class="score-bar"><div class="score-fill" style="width: ${s.score}%"></div></div>
+            </td>
+            <td>${(s.contraction_ratio * 100).toFixed(0)}%</td>
+            <td style="${s.foreign_5d > 0 ? 'color: #30d158' : 'color: #ff453a'}">
+                ${(s.foreign_5d / 1000).toFixed(0)}K
+            </td>
+            <td style="${s.inst_5d > 0 ? 'color: #30d158' : 'color: #ff453a'}">
+                ${(s.inst_5d / 1000).toFixed(0)}K
+            </td>
+            <td>${s.entry_price ? s.entry_price.toLocaleString() : '--'}원</td>
+            <td>
+                <span style="${s.return_pct >= 0 ? 'color: #30d158' : 'color: #ff453a'}">
+                    ${s.return_pct !== undefined ? (s.return_pct >= 0 ? '+' : '') + s.return_pct.toFixed(2) + '%' : '--'}
+                </span>
+            </td>
+            <td style="font-weight: 700; color: var(--accent);">${s.final_score}</td>
+        </tr>
+    `).join('');
+
+            document.getElementById('signals-container').innerHTML = `
+        <div style="overflow-x: auto;">
+            <table class="signal-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>종목</th>
+                        <th>VCP Score</th>
+                        <th>수축비율</th>
+                        <th>외인 5D</th>
+                        <th>기관 5D</th>
+                        <th>진입가</th>
+                        <th>수익률</th>
+                        <th>최종점수</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>
+        </div>
+    `;
+        }
+
+        // ─────────────────────────────────────────────
+        // AI Analysis
+        // ─────────────────────────────────────────────
+        async function loadAIAnalysis() {
+            document.getElementById('ai-analysis-container').innerHTML = `
+        <div style="display:flex; align-items:center; gap:12px; padding:60px; justify-content:center;">
+            <div class="spinner"></div>
+            <span style="color: var(--text-secondary);">AI 분석 데이터 로딩 중...</span>
+        </div>`;
+
+            try {
+                const res = await fetch('/api/kr/ai-analysis');
+                if (!res.ok) {
+                    document.getElementById('ai-analysis-container').innerHTML =
+                        renderEmpty('AI 분석 데이터가 없습니다. "AI 분석 실행" 버튼을 눌러주세요.');
+                    return;
+                }
+
+                const data = await res.json();
+                renderAIAnalysis(data);
+
+            } catch (e) {
+                document.getElementById('ai-analysis-container').innerHTML =
+                    renderEmpty(`오류: ${e.message}`);
+            }
+        }
+
+        async function runAIAnalysis() {
+            const btn = event.target.closest('button');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner" style="display:inline-block; width:14px; height:14px;"></div> 분석 중...';
+
+            try {
+                const res = await fetch('/api/kr/ai-analysis?refresh=true');
+                const data = await res.json();
+
+                // AI 분석 섹션으로 전환
+                const aiNavItem = document.querySelector('[data-section="ai-analysis"]');
+                switchSection('ai-analysis', aiNavItem);
+                renderAIAnalysis(data);
+
+            } catch (e) {
+                alert(`AI 분석 실행 실패: ${e.message}`);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-robot mr-1"></i> AI 분석 실행';
+            }
+        }
+
+        function renderAIAnalysis(data) {
+            const signals = data.signals || [];
+
+            if (!signals.length) {
+                document.getElementById('ai-analysis-container').innerHTML =
+                    renderEmpty('AI 분석 결과가 없습니다.');
+                return;
+            }
+
+            const marketIndices = data.market_indices || {};
+
+            const cards = signals.map(s => {
+                const gptRec = s.gpt_recommendation || {};
+                const geminiRec = s.gemini_recommendation || {};
+                const news = s.news || [];
+                const fund = s.fundamentals || {};
+
+                const gptAction = gptRec.action || 'N/A';
+                const geminiAction = geminiRec.action || 'N/A';
+
+                return `
+            <div class="card" style="margin-bottom: 20px;">
+                <!-- Header -->
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+                    <div>
+                        <h3 style="font-size: 18px; font-weight: 700;">${s.name || s.ticker}</h3>
+                        <div style="font-size: 12px; color: var(--text-tertiary); margin-top: 4px;">
+                            ${s.ticker} · ${s.market || ''} · VCP ${s.score}점
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <div style="text-align: right;">
+                            <div style="font-size: 20px; font-weight: 700;">
+                                ${s.current_price ? s.current_price.toLocaleString() + '원' : '--'}
+                            </div>
+                            <div style="${(s.return_pct || 0) >= 0 ? 'color: #30d158' : 'color: #ff453a'}; font-size: 13px;">
+                                진입가 대비 ${(s.return_pct || 0) >= 0 ? '+' : ''}${(s.return_pct || 0).toFixed(2)}%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Recommendations -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                    <div style="padding: 16px; border-radius: 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);">
+                        <div style="font-size: 11px; color: var(--text-tertiary); font-weight: 600; margin-bottom: 10px;">
+                            <i class="fas fa-brain mr-1"></i> GPT 분석
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                            <span class="badge ${getBadgeClass(gptAction)}">${gptAction}</span>
+                            <span style="font-size: 12px; color: var(--text-secondary);">신뢰도 ${gptRec.confidence || 0}%</span>
+                        </div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" style="width: ${gptRec.confidence || 0}%; background: ${getActionColor(gptAction)};"></div>
+                        </div>
+                        <p style="font-size: 12px; color: var(--text-secondary); margin-top: 10px; line-height: 1.5;">
+                            ${gptRec.reason || ''}
+                        </p>
+                    </div>
+
+                    <div style="padding: 16px; border-radius: 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);">
+                        <div style="font-size: 11px; color: var(--text-tertiary); font-weight: 600; margin-bottom: 10px;">
+                            <i class="fab fa-google mr-1"></i> Gemini 분석
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                            <span class="badge ${getBadgeClass(geminiAction)}">${geminiAction}</span>
+                            <span style="font-size: 12px; color: var(--text-secondary);">신뢰도 ${geminiRec.confidence || 0}%</span>
+                        </div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" style="width: ${geminiRec.confidence || 0}%; background: ${getActionColor(geminiAction)};"></div>
+                        </div>
+                        <p style="font-size: 12px; color: var(--text-secondary); margin-top: 10px; line-height: 1.5;">
+                            ${geminiRec.reason || ''}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Fundamentals -->
+                <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px;">
+                    ${[['시가총액', fund.marcap], ['PER', fund.per], ['PBR', fund.pbr], ['ROE', fund.roe], ['배당', fund.div_yield]].map(([label, val]) => `
+                        <div style="text-align: center; padding: 10px; border-radius: 10px; background: rgba(255,255,255,0.03);">
+                            <div style="font-size: 10px; color: var(--text-tertiary); margin-bottom: 4px;">${label}</div>
+                            <div style="font-size: 13px; font-weight: 600;">${val || 'N/A'}</div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <!-- News -->
+                ${news.length ? `
+                    <div>
+                        <div style="font-size: 11px; font-weight: 600; color: var(--text-tertiary); text-transform: uppercase; margin-bottom: 10px;">
+                            <i class="fas fa-newspaper mr-1"></i> 최신 뉴스 (Gemini Grounding)
+                        </div>
+                        ${news.slice(0, 3).map(n => `
+                            <div class="news-item">
+                                <div style="font-size: 13px; font-weight: 600; margin-bottom: 4px;">
+                                    ${n.url ? `<a href="${n.url}" target="_blank" style="color: inherit; text-decoration: none;">${n.title}</a>` : n.title}
+                                </div>
+                                <div style="font-size: 12px; color: var(--text-secondary);">${n.summary || ''}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : ''}
+            </div>
+        `;
+            }).join('');
+
+            const header = `
+        <div class="card" style="margin-bottom: 20px; background: rgba(41,151,255,0.06);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div style="font-size: 13px; color: var(--text-secondary);">분석 생성: ${data.generated_at ? new Date(data.generated_at).toLocaleString('ko-KR') : '--'}</div>
+                    <div style="font-size: 13px; color: var(--text-secondary);">시그널 날짜: ${data.signal_date || '--'}</div>
+                </div>
+                <div style="display: flex; gap: 16px;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 20px; font-weight: 700;">${(marketIndices.kospi || {}).value || '--'}</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">KOSPI</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 20px; font-weight: 700;">${(marketIndices.kosdaq || {}).value || '--'}</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">KOSDAQ</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+            document.getElementById('ai-analysis-container').innerHTML = header + cards;
+        }
+
+        // ─────────────────────────────────────────────
+        // Market Gate
+        // ─────────────────────────────────────────────
+        async function loadMarketGate() {
+            try {
+                const res = await fetch('/api/kr/market-gate');
+                const data = await res.json();
+                renderMarketGate(data);
+            } catch (e) {
+                document.getElementById('market-gate-container').innerHTML = renderEmpty(`오류: ${e.message}`);
+            }
+        }
+
+        function renderMarketGate(data) {
+            const gateClass = data.status === 'GREEN' ? 'gate-green' : (data.status === 'RED' ? 'gate-red' : 'gate-yellow');
+            const sectors = data.sectors || [];
+
+            const sectorCards = sectors.map(s => `
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 13px; font-weight: 600; margin-bottom: 6px;">${s.name}</div>
+            <div style="font-size: 20px; font-weight: 700; margin-bottom: 4px;">${s.score}</div>
+            <div style="font-size: 11px;" class="${s.signal === 'BULLISH' ? 'gate-badge gate-green' : (s.signal === 'BEARISH' ? 'gate-badge gate-red' : 'gate-badge gate-yellow')}">
+                ${s.signal}
+            </div>
+            <div style="font-size: 12px; color: ${s.change_1d >= 0 ? '#30d158' : '#ff453a'}; margin-top: 6px;">
+                ${s.change_1d >= 0 ? '+' : ''}${s.change_1d.toFixed(2)}%
+            </div>
+        </div>
+    `).join('');
+
+            const reasons = (data.reasons || []).map(r => `
+        <li style="padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; color: var(--text-secondary);">
+            ${r}
+        </li>
+    `).join('');
+
+            document.getElementById('market-gate-container').innerHTML = `
+        <div class="card" style="margin-bottom: 24px;">
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <span class="gate-badge ${gateClass}" style="font-size: 16px; padding: 8px 20px;">
+                    ${data.status || 'UNKNOWN'} · ${data.gate_score || 0}점
+                </span>
+                <div>
+                    <div style="font-size: 16px; font-weight: 600;">${data.recommendation || ''}</div>
+                    <div style="font-size: 13px; color: var(--text-secondary);">
+                        KOSPI ${(data.kospi || {}).value || '--'} · KOSDAQ ${(data.kosdaq || {}).value || '--'}
+                    </div>
+                </div>
+            </div>
+            ${reasons ? `<ul style="margin-top: 16px; list-style: none;">${reasons}</ul>` : ''}
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px;">
+            ${sectorCards}
+        </div>
+    `;
+        }
+
+        // ─────────────────────────────────────────────
+        // Performance
+        // ─────────────────────────────────────────────
+        async function loadPerformance() {
+            try {
+                const [perfRes, cumRes] = await Promise.allSettled([
+                    fetch('/api/kr/performance'),
+                    fetch('/api/kr/cumulative-return')
+                ]);
+
+                let perfData = {}, cumData = {};
+                if (perfRes.status === 'fulfilled' && perfRes.value.ok) perfData = await perfRes.value.json();
+                if (cumRes.status === 'fulfilled' && cumRes.value.ok) cumData = await cumRes.value.json();
+
+                renderPerformance(perfData, cumData);
+
+            } catch (e) {
+                document.getElementById('performance-container').innerHTML = renderEmpty(`오류: ${e.message}`);
+            }
+        }
+
+        function renderPerformance(perf, cum) {
+            document.getElementById('performance-container').innerHTML = `
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;">
+            <div class="card">
+                <div class="card-title">총 시그널</div>
+                <div style="font-size: 28px; font-weight: 700;">${perf.total_signals || 0}</div>
+            </div>
+            <div class="card">
+                <div class="card-title">승률</div>
+                <div style="font-size: 28px; font-weight: 700; color: #30d158;">${perf.win_rate || 0}%</div>
+            </div>
+            <div class="card">
+                <div class="card-title">평균 수익률</div>
+                <div style="font-size: 28px; font-weight: 700; color: ${(perf.avg_return || 0) >= 0 ? '#30d158' : '#ff453a'};">
+                    ${(perf.avg_return || 0) >= 0 ? '+' : ''}${perf.avg_return || 0}%
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">활성 포지션</div>
+                <div style="font-size: 28px; font-weight: 700; color: var(--accent);">${cum.total_positions || 0}</div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="card">
+                <div class="card-title">전략 성과</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    ${[
+                    ['최고 수익', perf.best_trade + '%', '#30d158'],
+                    ['최대 손실', perf.worst_trade + '%', '#ff453a'],
+                    ['승 / 패', `${perf.wins || 0} / ${perf.losses || 0}`, 'var(--text-primary)'],
+                    ['평균 보유일', (perf.avg_hold_days || 0) + '일', 'var(--text-primary)']
+                ].map(([label, val, color]) => `
+                        <div style="padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.03);">
+                            <div style="font-size: 11px; color: var(--text-tertiary); margin-bottom: 6px;">${label}</div>
+                            <div style="font-size: 16px; font-weight: 700; color: ${color};">${val}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">현재 포지션 수익률</div>
+                <div style="font-size: 36px; font-weight: 700; margin-bottom: 8px; color: ${(cum.cumulative_return || 0) >= 0 ? '#30d158' : '#ff453a'};">
+                    ${(cum.cumulative_return || 0) >= 0 ? '+' : ''}${cum.cumulative_return || 0}%
+                </div>
+                <div style="display: flex; gap: 16px;">
+                    <div>
+                        <div style="font-size: 11px; color: var(--text-tertiary);">승률</div>
+                        <div style="font-size: 18px; font-weight: 600; color: #30d158;">${cum.win_rate || 0}%</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 11px; color: var(--text-tertiary);">수익</div>
+                        <div style="font-size: 18px; font-weight: 600; color: #30d158;">${cum.winners || 0}개</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 11px; color: var(--text-tertiary);">손실</div>
+                        <div style="font-size: 18px; font-weight: 600; color: #ff453a;">${cum.losers || 0}개</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+        }
+
+        // ─────────────────────────────────────────────
+        // 유틸 함수
+        // ─────────────────────────────────────────────
+        function formatChange(pct) {
+            const color = pct >= 0 ? '#30d158' : '#ff453a';
+            const sign = pct >= 0 ? '+' : '';
+            return `<span style="color: ${color};">${sign}${pct.toFixed(2)}%</span>`;
+        }
+
+        function getBadgeClass(action) {
+            if (!action) return 'badge-na';
+            const a = action.toUpperCase();
+            if (a === 'BUY') return 'badge-buy';
+            if (a === 'SELL') return 'badge-sell';
+            if (a === 'HOLD') return 'badge-hold';
+            return 'badge-na';
+        }
+
+        function getActionColor(action) {
+            if (!action) return '#86868b';
+            const a = action.toUpperCase();
+            if (a === 'BUY') return '#30d158';
+            if (a === 'SELL') return '#ff453a';
+            return '#ff9f0a';
+        }
+
+        function updateGateBadge(status, score) {
+            const el = document.getElementById('market-status-badge');
+            const gateEl = document.getElementById('gate-status');
+
+            el.className = 'gate-badge';
+            if (status === 'GREEN') {
+                el.classList.add('gate-green');
+                el.innerHTML = `<i class="fas fa-circle" style="font-size: 8px;"></i> GREEN ${score}점`;
+                if (gateEl) gateEl.innerHTML = `<span style="color: #30d158;">● GREEN</span><br><span style="font-size: 14px; color: var(--text-secondary);">${score}점</span>`;
+            } else if (status === 'RED') {
+                el.classList.add('gate-red');
+                el.innerHTML = `<i class="fas fa-circle" style="font-size: 8px;"></i> RED ${score}점`;
+                if (gateEl) gateEl.innerHTML = `<span style="color: #ff453a;">● RED</span><br><span style="font-size: 14px; color: var(--text-secondary);">${score}점</span>`;
+            } else {
+                el.classList.add('gate-yellow');
+                el.innerHTML = `<i class="fas fa-circle" style="font-size: 8px;"></i> YELLOW ${score}점`;
+                if (gateEl) gateEl.innerHTML = `<span style="color: #ff9f0a;">● YELLOW</span><br><span style="font-size: 14px; color: var(--text-secondary);">${score}점</span>`;
+            }
+        }
+
+        function renderEmpty(message) {
+            return `
+        <div style="text-align: center; padding: 60px; color: var(--text-secondary);">
+            <i class="fas fa-inbox" style="font-size: 36px; margin-bottom: 16px; display: block; color: var(--text-tertiary);"></i>
+            <p>${message}</p>
+        </div>
+    `;
+        }
+
+        // ─────────────────────────────────────────────
+        // 초기화
+        // ─────────────────────────────────────────────
+        document.addEventListener('DOMContentLoaded', () => {
+            // 시장 상태 업데이트
+            fetch('/api/kr/market-status').then(r => r.json()).then(data => {
+                const timeEl = document.getElementById('last-update-time');
+                if (timeEl) timeEl.textContent = `${data.is_open ? '장중' : '장마감'} · ${data.time}`;
+
+                // 장마감 시 "새로고침" 버튼 활성화 및 VCP 스캔 로직 연결
+                const refreshBtn = document.getElementById('refresh-btn');
+                if (refreshBtn && !data.is_open) {
+                    refreshBtn.disabled = false;
+                    refreshBtn.style.cursor = 'pointer';
+                    refreshBtn.style.background = 'rgba(255,255,255,0.06)';
+                    refreshBtn.style.color = 'var(--text-primary)';
+                    refreshBtn.style.border = '1px solid rgba(255,255,255,0.08)';
+                    refreshBtn.innerHTML = '<i class="fas fa-search mr-1"></i> 마감 VCP 스캔';
+
+                    refreshBtn.onclick = async function () {
+                        refreshBtn.disabled = true;
+                        refreshBtn.innerHTML = '<div class="spinner" style="display:inline-block; width:14px; height:14px;"></div> 스캔 중...';
+                        try {
+                            const res = await fetch('/api/kr/scan', { method: 'POST' });
+                            const resData = await res.json();
+                            if (res.ok) {
+                                alert(`마감 스캔 완료: ${resData.signals_found || 0}개의 신호가 갱신되었습니다.`);
+                                refreshCurrentSection();
+                            } else {
+                                throw new Error(resData.error || '알 수 없는 오류');
+                            }
+                        } catch (e) {
+                            alert(`스캔 중 오류가 발생했습니다: ${e.message}`);
+                        } finally {
+                            refreshBtn.disabled = false;
+                            refreshBtn.innerHTML = '<i class="fas fa-search mr-1"></i> 마감 VCP 스캔';
+                        }
+                    };
+                }
+            }).catch(() => { });
+
+            // 초기 섹션 로드
+            loadKRMarket();
+
+            // 5분마다 시그널 자동 갱신
+            setInterval(() => {
+                if (currentSection === 'kr-market') loadKRMarket();
+            }, 300000);
+        });
+    </script>
+</body>
+
+</html>
